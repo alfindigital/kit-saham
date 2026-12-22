@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as N from '../js/naskah.js';
+import * as D from '../js/desimal.js';
 import { formatId } from '../js/desimal.js';
 
 const ambil = (t, g) => N.ambilAngka(t, g);
@@ -70,7 +71,8 @@ test('hasil per angka: cocok, dibulatkan, satuan, angka, periode, mata uang, tan
   assert.equal(hasil('rugi Rp2 miliar', juta('2.000')), 'tanda');
   assert.equal(hasil('laba Rp2 miliar', juta('(2.000)')), 'tanda');
   assert.equal(hasil('rugi Rp2 miliar', juta('(2.000)')), 'cocok');
-  assert.equal(hasil('laba (Rp2 miliar)', juta('-2.000')), 'cocok');
+  assert.equal(hasil('laba (Rp2 miliar)', juta('-2.000')), 'pilih');
+  assert.equal(hasil('laba (Rp2 miliar)', juta('-2.000'), pilih({ tanda: 'negatif' })), 'cocok');
   assert.equal(hasil('pendapatan turun 25%', src('(25,0)')), 'cocok');
   assert.equal(hasil('pendapatan turun 25%', src('25')), 'tanda');
   assert.equal(hasil('pendapatan turun jadi Rp5 miliar', juta('5.000')), 'cocok', 'kata turun tidak membuat nilai uang jadi negatif');
@@ -144,4 +146,23 @@ test('tanda hubung daftar atau rentang bukan tanda minus', () => {
     for (const f of ambil(t)) assert.equal(f.tandaTulis, 0, `${t}: ${f.raw}`);
   }
   for (const t of ['-Rp5 miliar', 'Rp -5 miliar', 'margin -5%', '(Rp5 miliar)']) assert.equal(satu(t).tandaTulis, -1, t);
+});
+
+test('rentang memakai satuan ujungnya, kecuali angka depannya sudah utuh', () => {
+  const baca = (t) => N.ambilAngka(t).filter((f) => !f.skip).map((f) => [D.toPlain(N.nilaiNaskah(f, { ...N.pilihKosong(), angka: 'ribuan' }).nilai), f.jenis]);
+  assert.deepEqual(baca('laba Rp2-3 miliar'), [['2000000000', 'uang'], ['3000000000', 'uang']]);
+  assert.deepEqual(baca('laba Rp2,5 sampai 3 triliun'), [['2500000000000', 'uang'], ['3000000000000', 'uang']]);
+  assert.deepEqual(baca('margin 10-15%'), [['10', 'persen'], ['15', 'persen']]);
+  assert.deepEqual(baca('harga Rp500.000 - 1 juta')[0], ['500000', 'uang']);
+  assert.deepEqual(baca('dari Rp500 sampai 1 juta')[0], ['500', 'uang']);
+  assert.deepEqual(baca('aset Rp1,5 ribu triliun'), [['1500000000000000', 'uang']]);
+});
+
+test('kurung di kalimat: arah dari kata terdekat, selain itu ditanyakan', () => {
+  const n = (t) => N.nilaiNaskah(N.ambilAngka(t).filter((f) => !f.skip)[0]);
+  assert.equal(D.toPlain(n('penjualan naik (25%)').nilai), '25');
+  assert.equal(D.toPlain(n('penjualan turun (25%)').nilai), '-25');
+  assert.equal(D.toPlain(n('rugi (Rp5 miliar)').nilai), '-5000000000');
+  assert.match(n('laba (Rp5 miliar)').perlu, /tanda/);
+  assert.match(n('margin (5,2%)').perlu, /tanda/);
 });

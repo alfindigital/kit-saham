@@ -88,7 +88,7 @@ function hitung(baris, pilihanDasar) {
   }
   baris.nilaiDasar = dasar;
   baris.selisih = D.sub(b.nilai, dasar);
-  if (D.sign(dasar) > 0) baris.persen = D.div(D.shift(baris.selisih, 2), dasar, 4);
+  if (D.sign(dasar) > 0) baris.persen = D.div(D.shift(baris.selisih, 2), dasar, 12);
   else baris.catatan.push('Angka pembanding nol atau minus, jadi persentasenya tidak dihitung.');
   baris.status = D.isZero(baris.selisih) && !porsiBeda ? 'tetap' : 'berubah';
 }

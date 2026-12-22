@@ -28,6 +28,15 @@ export function view() {
     return c;
   };
 
+  // Sekali memilih arti "T" atau "M", angka lain dengan huruf sama yang belum dipilih ikut. Tetap bisa diubah satu-satu.
+  const samakanHuruf = (f, skala) => {
+    const lain = skala === '' ? [] : angka.filter((x) => x !== f && x.huruf === f.huruf && N.ikutDicek(x, rekaman(x)?.pilih) && !rekaman(x)?.pilih.skala);
+    if (!lain.length) return;
+    for (const x of lain) buatRekaman(x).pilih.skala = skala;
+    ulang();
+    toast(`Arti "${f.huruf}" dipakai juga untuk ${lain.length} angka lain. Bisa diubah satu-satu.`);
+  };
+
   const ringkasan = h('p', { role: 'status', class: 'tally' });
   const hitungRingkasan = () => {
     const jumlah = new Map();
@@ -83,7 +92,7 @@ export function view() {
     const nama = (x) => `n${f.no}-${x}`;
     const persenan = ['persen', 'poin', 'bps', 'kali'].includes(f.jenis);
     const pilihan = [
-      f.pilihanSkala ? choice(p, 'skala', `Arti huruf "${f.huruf}"`, [['', 'Pilih dulu'], ...f.pilihanSkala.map(([v, l]) => [String(v), l])], () => {}, { id: nama('skala') }) : null,
+      f.pilihanSkala ? choice(p, 'skala', `Arti huruf "${f.huruf}"`, [['', 'Pilih dulu'], ...f.pilihanSkala.map(([v, l]) => [String(v), l])], () => samakanHuruf(f, pilih.skala), { id: nama('skala') }) : null,
       f.pilihanAngka ? choice(p, 'angka', `Arti "${f.core}"`, [['', 'Pilih dulu'], ['ribuan', `ribuan: ${formatId({ v: BigInt(f.pilihanAngka.ribuan), s: 0 })}`], ['desimal', `desimal: ${f.pilihanAngka.desimal.replace('.', ',')}`]], () => {}, { id: nama('angka') }) : null,
       f.arah || f.tandaTulis ? choice(p, 'tanda', 'Tanda angka di naskah', [['', 'Ikut kalimat'], ['positif', 'Positif (laba atau naik)'], ['negatif', 'Negatif (rugi atau turun)']], () => {}, { id: nama('tanda') }) : null,
     ].filter(Boolean);

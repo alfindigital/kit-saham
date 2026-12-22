@@ -4,7 +4,7 @@ Lima alat kecil untuk **mengecek dan mencocokkan** angka. Cocok buat penulis kon
 
 Aplikasi ini **tidak** menyarankan beli atau jual, tidak menilai saham, dan tidak meramal.
 
-**Coba langsung:** DEMO_URL
+**Coba langsung:** https://kit-saham.pages.dev
 
 ## Yang bisa dilakukan
 
@@ -21,12 +21,13 @@ Tiap alat punya "Coba contoh". Semua usaha, kode (CTH1 dan seterusnya), dan angk
 - Uang dan jumlah dihitung persis (bilangan bulat besar), bukan pecahan komputer yang bisa meleset.
 - Angka ditulis cara Indonesia: titik untuk ribuan, koma untuk desimal.
 - **Naskah:** pembulatan mengikuti cara naskah menulis angkanya. "Rp1,2 miliar" cocok dengan 1.234 juta. Huruf M, T, B, dan K punya lebih dari satu arti, jadi kamu yang memilih. Angka seperti "1.250" tanpa petunjuk lain juga ditanyakan.
+- **Naskah:** pada rentang seperti "Rp2-3 miliar", satuan ujungnya berlaku juga untuk angka depan. Angka dalam kurung bisa berarti negatif atau cuma keterangan. Kalau katanya tidak menjelaskan, kamu yang memilih.
 - **Naskah:** tahun, tanggal, label kuartal, nomor daftar, dan nomor telepon dilewati. Kamu bisa memasukkannya lagi.
 - **Persen:** selisih dibagi angka lama. Kalau angka lama nol atau minus, persentase tidak diberikan. Selisih dua angka persen disebut **poin persen**.
 - **Harga:** volume 0 itu wajar untuk saham yang tidak diperdagangkan. Open, high, dan low 0 di hari seperti itu juga bukan kesalahan. Temuan "mirip" hanya dugaan. Harga tidak pernah diubah.
 - **Berkas harga bersih:** hanya membuang baris yang persis kembar dan memakai peta kodemu.
 - **CSV:** sel teks yang diawali `=`, `+`, `-`, atau `@` diberi tanda kutip tunggal supaya tidak jalan sebagai rumus. Angka negatif tidak disentuh.
-- **Dividen:** hak bersih dibulatkan ke Rupiah penuh. Selisih sampai Rp1 dianggap pembulatan. Potongan pajak kamu isi sendiri sesuai bukti dari sekuritas. Aplikasi tidak menetapkan aturan pajak.
+- **Dividen:** hak bersih dibulatkan ke Rupiah penuh. Selisih sampai Rp1 dianggap pembulatan. Uang yang masuk sebelum tanggal bayar tidak otomatis dianggap pelunasan. Potongan pajak kamu isi sendiri sesuai bukti dari sekuritas. Aplikasi tidak menetapkan aturan pajak.
 - **Latihan:** soal bunga dan dividen **sengaja tidak ada**. Standar akuntansi Indonesia untuk penggolongannya berubah untuk periode mulai 1 Januari 2027 (PSAK 118 beserta perubahan PSAK 207).
 
 ## Privasi

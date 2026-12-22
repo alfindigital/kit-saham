@@ -103,6 +103,16 @@ test('dua hak yang sama-sama cocok menunggu konfirmasi, tanpa kode juga', () => 
   assert.ok(k.hak.every((x) => x.status === 'lunas'));
 });
 
+test('uang yang masuk sebelum tanggal bayar tidak otomatis melunasi', () => {
+  const hak = [{ ...V.hakKosong(), id: 'h1', kode: 'CONT', rekening: 'A', tanggal: '2026-06-10', jumlah: '1000', dps: '150' }];
+  const masuk = (tanggal) => [{ id: 'm1', tanggal, rekening: 'A', ket: 'CONT', jumlah: '150.000' }];
+  const dini = V.cocokkan({ hak, masuk: masuk('2026-06-09') }, '2026-06-30');
+  assert.equal(dini.hak[0].status, 'belum');
+  assert.deepEqual([dini.masuk[0].awal, dini.masuk[0].kandidat], [true, ['h1']]);
+  assert.equal(V.cocokkan({ hak, masuk: masuk('2026-06-10') }, '2026-06-30').hak[0].status, 'lunas');
+  assert.equal(V.cocokkan({ hak, masuk: masuk('2026-06-09'), alokasi: { m1: [{ hakId: 'h1', jumlah: '150.000' }] } }, '2026-06-30').hak[0].status, 'lunas');
+});
+
 test('satu transfer tidak pernah dihitung dua kali, rekening lain tidak boleh', () => {
   const data = { hak: [hak('i', 'CTH1'), hak('f', 'CTH2'), hak('z', 'CTH3', { rekening: 'B' })], masuk: [masuk('1', 'CTH1', '100.000')] };
   const h = V.cocokkan({ ...data, alokasi: { 1: [{ hakId: 'i', jumlah: '100.000' }, { hakId: 'f', jumlah: '100.000' }, { hakId: 'z', jumlah: '100.000' }] } }, '2026-04-01');

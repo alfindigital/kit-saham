@@ -77,6 +77,7 @@ export function view() {
       sekarang.length ? h('ul', {}, sekarang) : null,
       perlu ? h('p', { class: u.kandidat.length ? 'note' : 'hint' }, u.ragu
         ? `Perlu konfirmasi: ${u.kandidat.length} hak sama-sama cocok. Pilih salah satu atau bagi.`
+        : u.awal ? 'Kodenya cocok, tapi uangnya masuk sebelum tanggal bayar. Mungkin dividen lain dari kode yang sama. Pasangkan hanya kalau kamu yakin.'
         : u.kandidat.length ? `${rp(u.sisa)} belum punya pasangan karena kodenya tidak jelas. Kalau ini dividen, pilih pasangannya.` : `Tanpa pasangan: ${rp(u.sisa)}.`) : null,
       perlu ? actions(u.kandidat.map((hid) => button(`Pasangkan ke ${namaHak(byId.get(hid))}`, () => satukan(byId.get(hid)), 'btn--small'))) : null,
       serekening.length ? h('details', { open: terbuka.has(id), ontoggle: (e) => (e.target.open ? terbuka.add(id) : terbuka.delete(id)) },

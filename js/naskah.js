@@ -115,7 +115,13 @@ export function ambilAngka(text, gayaPilihan = 'auto') {
     let mata = currencyRaw ? (/rp|idr/i.test(currencyRaw) ? 'IDR' : 'USD') : null;
     const makan = (len) => { e += len; rest = rest.slice(len); };
     const kata = SKALA_KATA.exec(rest);
-    if (kata) { skala = { exp: KATA_EXP[kata[1].toLowerCase()], kata: kata[1] }; makan(kata[0].length); } else {
+    if (kata) {
+      skala = { exp: KATA_EXP[kata[1].toLowerCase()], kata: kata[1] };
+      makan(kata[0].length);
+      // "1,5 ribu triliun"
+      const kedua = skala.exp === 3 && /^[ \t]?(miliar|milyar|triliun|trilliun|trilyun)(?![A-Za-z])/i.exec(rest);
+      if (kedua) { skala = { exp: 3 + KATA_EXP[kedua[1].toLowerCase()], kata: `${kata[1]} ${kedua[1]}` }; makan(kedua[0].length); }
+    } else {
       const h = SKALA_HURUF.exec(rest);
       // huruf kecil m dan t hanya dianggap satuan kalau angkanya berupa uang
       if (h && (/[MTBKk]/.test(h[1]) || currencyRaw)) { huruf = h[1].toUpperCase(); makan(h[0].length); }
@@ -151,6 +157,21 @@ export function ambilAngka(text, gayaPilihan = 'auto') {
       pilihanSkala: huruf ? HURUF[huruf] : null,
     });
     re.lastIndex = Math.max(re.lastIndex, e);
+  }
+
+  // Rentang "Rp2-3 miliar" atau "10 sampai 15%": satuan ujungnya berlaku juga untuk angka depannya.
+  for (let i = 0; i + 1 < items.length; i++) {
+    const a = items[i];
+    const b = items[i + 1];
+    if (a.skip || b.skip || !/^ ?(?:-|\u2013|s\/d|sampai|hingga) ?$/i.test(text.slice(a.end, b.start))) continue;
+    if (a.skalaExp || a.huruf || !['uang', 'angka'].includes(a.jenis) || (b.mata && a.mata !== b.mata)) continue;
+    // "Rp500.000 - 1 juta": angka depan sudah utuh, jadi tidak ikut satuan ujungnya
+    const kecil = (x) => (/^\d{1,3}([.,]\d{1,2})?$/.test(x.core) ? Number(x.core.replace(',', '.')) : NaN);
+    if ((b.skalaExp || b.huruf) && !(kecil(a) < kecil(b))) continue;
+    if (!b.skalaExp && !b.huruf && ['uang', 'angka'].includes(b.jenis)) { if (a.mata && !b.mata) { b.mata = a.mata; b.jenis = 'uang'; } continue; }
+    if (a.mata && !['uang', 'angka'].includes(b.jenis)) continue;
+    Object.assign(a, { skalaExp: b.skalaExp, skalaKata: b.skalaKata, huruf: b.huruf, pilihanSkala: b.pilihanSkala, rentang: true });
+    if (a.mata) { b.mata = a.mata; b.jenis = 'uang'; } else a.jenis = b.jenis;
   }
 
   // Gaya pemisah angka naskah dilihat dari angka yang hanya punya satu arti.
@@ -216,8 +237,10 @@ export function nilaiNaskah(f, pilih = pilihKosong()) {
     if (pilih.skala === '') return { perlu: `Pilih dulu arti huruf "${f.huruf}".` };
     exp = Number(pilih.skala);
   }
-  let negatif = f.tandaTulis === -1;
-  if (!f.tandaTulis && f.arah && TURUN.test(f.arah)) negatif = true;
+  // Kurung di kalimat sering cuma keterangan ("naik (25%)"), jadi arahnya diambil dari kata di dekatnya atau ditanyakan.
+  if (f.negatifKurung && !pilih.tanda && (!f.arah || /^(laba|untung|keuntungan|surplus)$/.test(f.arah))) return { perlu: `Pilih dulu tanda "${f.raw}". Kurung bisa berarti negatif, bisa juga cuma keterangan.` };
+  let negatif = f.tandaTulis === -1 && !f.negatifKurung;
+  if ((!f.tandaTulis || f.negatifKurung) && f.arah && TURUN.test(f.arah)) negatif = true;
   if (pilih.tanda === 'positif') negatif = false;
   if (pilih.tanda === 'negatif') negatif = true;
   const desimal = (plain.split('.')[1] || '').length;
@@ -313,7 +336,7 @@ export function cekBanding(b, klaim = null, pilih = pilihKosong()) {
   const n = nilaiNaskah(klaim, pilih);
   if (n.perlu) { out.peringatan.push(n.perlu); return out; }
   const naik = n.nilai.v > 0n && klaim.arah && !TURUN.test(klaim.arah) && !['laba', 'untung', 'keuntungan', 'surplus'].includes(klaim.arah);
-  const turun = klaim.arah ? /^(turun|penurunan|anjlok|merosot|menyusut|terpangkas|melemah)$/.test(klaim.arah) : klaim.tandaTulis === -1;
+  const turun = klaim.arah ? /^(turun|penurunan|anjlok|merosot|menyusut|terpangkas|melemah)$/.test(klaim.arah) : klaim.tandaTulis === -1 && !klaim.negatifKurung;
   const bilangNaik = naik || (!klaim.arah && klaim.tandaTulis === 1) || pilih.tanda === 'positif';
   if (turun && arah === 'naik') out.peringatan.push('Naskah bilang turun, padahal angkanya naik.');
   if (bilangNaik && arah === 'turun') out.peringatan.push('Naskah bilang naik, padahal angkanya turun.');

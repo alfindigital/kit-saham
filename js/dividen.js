@@ -46,7 +46,7 @@ export function cocokkan({ hak, masuk, alokasi = {} }, perTanggal) {
   const byId = new Map(daftar.map((d) => [d.h.id, d]));
   const uang = masuk.map((m) => {
     const nilai = D.parseKetik(m.jumlah);
-    return { m, nilai: nilai && D.sign(nilai) > 0 ? nilai : null, bagian: [], sisa: nilai && D.sign(nilai) > 0 ? nilai : D.ZERO, manual: Object.hasOwn(alokasi, m.id), kandidat: [], ragu: false };
+    return { m, nilai: nilai && D.sign(nilai) > 0 ? nilai : null, bagian: [], sisa: nilai && D.sign(nilai) > 0 ? nilai : D.ZERO, manual: Object.hasOwn(alokasi, m.id), kandidat: [], ragu: false, awal: false };
   });
   const taruh = (u, d, jumlah) => {
     u.bagian.push({ hakId: d.h.id, jumlah });
@@ -68,7 +68,8 @@ export function cocokkan({ hak, masuk, alokasi = {} }, perTanggal) {
     if (u.manual || !u.nilai) continue;
     const kata = sebut(u.m.ket);
     const cocok = daftar.filter((d) => d.ok && kunciRek(d.h.rekening) === kunciRek(u.m.rekening) && (kata.has(kodeBaku(d.h.kode)) || String(u.m.ket).toUpperCase().trim() === kodeBaku(d.h.kode)));
-    if (cocok.length === 1) taruh(u, cocok[0], u.sisa);
+    // Dividen tidak mungkin masuk sebelum tanggal bayarnya: kemungkinan ini dividen lain dari kode yang sama.
+    if (cocok.length === 1 && u.m.tanggal && cocok[0].h.tanggal && u.m.tanggal < cocok[0].h.tanggal) { u.kandidat = [cocok[0].h.id]; u.awal = true; } else if (cocok.length === 1) taruh(u, cocok[0], u.sisa);
     else if (cocok.length > 1) { u.kandidat = cocok.map((d) => d.h.id); u.ragu = true; }
   }
   for (const u of uang) {
