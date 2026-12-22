@@ -2,22 +2,15 @@
 import { h, button, hint, actions, pageHead, section, field, select, fileInput, toast, download, confirmDialog } from './ui.js';
 import { store, hooks, theme } from './ctx.js';
 import { MAX_BACKUP_CHARS } from './backup.js';
-
-const TOOLS = [
-  ['naskah', 'Cek Angka Naskah', 'Cocokkan tiap angka di naskah atau takarir dengan angka di sumbernya.', 'Rp ?'],
-  ['harga', 'Cek Data Harga', 'Cari baris kembar, bolong, dan janggal di berkas harga harian.', 'CSV'],
-  ['dividen', 'Cocok Dividen', 'Hak dividen dibandingkan dengan uang yang benar-benar masuk.', '+Rp'],
-  ['laporan', 'Beda Laporan Tahunan', 'Apa yang berubah antara laporan lama dan baru, lengkap dengan halamannya.', 'hlm.'],
-  ['latihan', 'Latihan Arus Kas', 'Dua belas soal: kapan uang benar-benar bergerak.', '1-12'],
-];
+import { BERANDA, TOOLS } from './beranda.js';
 
 export function viewHome() {
   return [
-    h('h1', { class: 'welcome' }, 'Periksa dulu angkanya, baru dibagikan'),
-    h('p', {}, 'Alat untuk mengecek dan mencocokkan. Tidak memberi saran beli atau jual, tidak menilai saham, tidak meramal.'),
+    h('h1', { class: 'welcome' }, BERANDA.h1),
+    h('p', {}, BERANDA.p),
     h('ul', { class: 'ledger' }, TOOLS.map(([href, name, line, tag]) => h('li', {}, h('a', { href: '#/' + href },
       h('span', { class: 'col', 'aria-hidden': 'true' }, tag), h('strong', {}, name), h('span', {}, line))))),
-    hint('Tanpa akun dan tanpa unggah. Isianmu tersimpan di browser ini saja. Semua tombol "Coba contoh" memakai usaha, kode, dan angka karangan.'),
+    hint(BERANDA.hint),
   ];
 }
 

@@ -51,14 +51,28 @@ Tiap alat punya "Coba contoh". Semua usaha, kode (CTH1 dan seterusnya), dan angk
 
 ## Jalankan di komputer sendiri
 
-Butuh Node.js 22 atau lebih baru, hanya untuk server lokal dan tes. Aplikasinya tanpa dependensi dan tanpa proses build.
+Butuh Node.js 22 atau lebih baru. Aplikasinya (`js/`) tanpa dependensi. Halamannya dirakit dengan Astro jadi HTML biasa di `dist/`.
 
 ```
-npm start    # buka http://localhost:8080
-npm test
+git clone https://github.com/alfindigital/kit-saham.git
+cd kit-saham
+npm ci
+npm start        # rakit, lalu buka http://localhost:8080
+npm run build    # rakit ke dist/ dan periksa hasilnya
+npm test         # rakit, lalu semua tes
 ```
+
+Service worker hanya aktif lewat `http://localhost` atau HTTPS.
 
 Logika ada di `js/naskah.js`, `js/harga.js`, `js/dividen.js`, `js/laporan.js`, `js/latihan.js`, `js/soal.js`, `js/desimal.js`, `js/tanggal.js`, `js/csv.js`, `js/backup.js`, dan `js/store.js`. Antarmuka di `js/app.js`, `js/ui.js`, dan `js/view-*.js`.
+
+## Mengubah isi
+
+- Judul, penjelasan, dan tanya jawab halaman depan serta panduan ada di `src/data/halaman.mjs`. Angka contohnya dihitung `js/` saat dirakit.
+- Teks pembuka aplikasi ada di `js/beranda.js`, dipakai aplikasi dan halaman HTML sekaligus.
+- Kalau berkas aplikasi atau daftar halaman berubah, naikkan `VERSI` di `sw.js`.
+- `tools/check-dist.mjs` menggagalkan `npm run build` kalau ada tautan putus, halaman tanpa isi, atau daftar offline yang basi.
+- Yang dipasang ke Cloudflare Pages adalah `dist/`, bukan folder utama.
 
 ## Lisensi
 

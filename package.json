@@ -1,13 +1,17 @@
 {
   "name": "kit-saham",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Cek angka naskah, cek data harga, cocokkan dividen, banding laporan tahunan, latihan arus kas. Jalan di browser, data tetap di perangkatmu.",
   "type": "module",
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node --test",
-    "start": "node tools/serve.js",
+    "build": "node tools/build.mjs",
+    "test": "npm run build && node --test",
+    "start": "npm run build && node tools/serve.js",
     "icons": "node tools/make-icons.js"
+  },
+  "devDependencies": {
+    "astro": "^7.5.3"
   }
 }

@@ -7,7 +7,11 @@ const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 const list = (dir) => readdirSync(new URL(dir + '/', root)).map((f) => `${dir}/${f}`);
 const js = list('js');
-const all = [...js, ...list('css'), ...list('tests'), ...list('tools'), 'index.html', 'sw.js', 'manifest.webmanifest', '_headers', 'README.md', 'package.json', 'LICENSE'];
+const src = readdirSync(new URL('src/', root), { recursive: true }).filter((f) => /\.\w+$/.test(f)).map((f) => `src/${f.replaceAll('\\', '/')}`);
+// Halaman jadi. Alamat situs sendiri dan schema.org di dalamnya cuma keterangan, bukan permintaan keluar.
+const HALAMAN = 'dist/index.html';
+const tanpaAlamatSendiri = (f) => read(f).replaceAll(/https:\/\/kit-saham\.pages\.dev|https:\/\/schema\.org/g, '');
+const all = [...js, ...src, 'astro.config.mjs', HALAMAN, ...list('css'), ...list('tests'), ...list('tools'), 'sw.js', 'manifest.webmanifest', '_headers', 'README.md', 'package.json', 'LICENSE'];
 const LOGIC = ['desimal', 'tanggal', 'csv', 'naskah', 'harga', 'dividen', 'laporan', 'latihan', 'soal', 'sample', 'backup', 'store'];
 
 test('tidak ada innerHTML, eval, penulisan HTML mentah, atau atribut style', () => {
@@ -19,22 +23,22 @@ test('tidak ada em dash di berkas mana pun', () => {
 });
 
 test('tidak ada permintaan keluar, alamat luar, huruf luar, atau pelacak', () => {
-  for (const f of [...js, ...list('css'), 'index.html', 'manifest.webmanifest']) {
-    assert.deepEqual(read(f).match(/https?:\/\/[^\s'"`)]+/g) || [], [], f);
+  for (const f of [...js, ...list('css'), HALAMAN, 'manifest.webmanifest']) {
+    assert.deepEqual(tanpaAlamatSendiri(f).match(/https?:\/\/[^\s'"`)]+/g) || [], [], f);
     assert.doesNotMatch(read(f), /XMLHttpRequest|sendBeacon|WebSocket|EventSource|\bfetch\(|@import|url\(/, f);
   }
 });
 
 test('CSP ketat di halaman dan header', () => {
   const want = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
-  assert.ok(read('index.html').includes(`content="${want}"`));
+  assert.ok(read(HALAMAN).includes(`content="${want}"`));
   assert.ok(read('_headers').includes(`Content-Security-Policy: ${want}; frame-ancestors 'none'`));
-  assert.doesNotMatch(read('index.html'), /<script(?![^>]*src=)|\son\w+=|\sstyle=/);
+  assert.doesNotMatch(read(HALAMAN), /<script(?![^>]*(?:src=|ld\+json))|\son\w+=|\sstyle=/);
 });
 
 test('service worker menyimpan semua berkas aplikasi', () => {
   const sw = read('sw.js');
-  for (const f of [...js, 'css/style.css', 'index.html', 'manifest.webmanifest', ...list('icons')]) assert.ok(sw.includes(`'${f}'`), f);
+  for (const f of [...js, 'css/style.css', 'manifest.webmanifest', ...list('icons')]) assert.ok(sw.includes(`'/${f}'`), f);
 });
 
 test('logika murni tidak menyentuh halaman atau penyimpanan', () => {

@@ -35,6 +35,7 @@ function render() {
   const focused = document.activeElement?.id;
   fill(main, view ? view(sub) : [pageHead('Halaman tidak ada'), link('Ke beranda', '#/', 'btn--primary')]);
   renderBanners();
+  document.getElementById('terang').hidden = name !== '';
   window.scrollTo(0, moved ? 0 : y);
   if (moved && !first) main.focus({ preventScroll: true });
   else if (!moved && focused) document.getElementById(focused)?.focus({ preventScroll: true });
@@ -76,5 +77,5 @@ window.addEventListener('storage', (e) => {
 window.addEventListener('beforeunload', (e) => { if (store.unsaved) e.preventDefault(); });
 render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* mode offline itu bonus */ });
+  navigator.serviceWorker.register('/sw.js').catch(() => { /* mode offline itu bonus */ });
 }

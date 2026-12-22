@@ -1,11 +1,15 @@
 // Service worker: simpan berkas aplikasi supaya bisa dibuka tanpa internet.
-// Naikkan VERSI setiap kali berkas aplikasi berubah.
-const VERSI = 'kit-saham-v2';
+// Naikkan VERSI setiap kali berkas aplikasi atau daftar halaman berubah.
+const VERSI = 'kit-saham-v3';
 const BERKAS = [
-  './', 'index.html', 'css/style.css', 'manifest.webmanifest',
-  'js/app.js', 'js/backup.js', 'js/csv.js', 'js/ctx.js', 'js/desimal.js', 'js/dividen.js', 'js/harga.js', 'js/harga-worker.js', 'js/laporan.js', 'js/latihan.js', 'js/naskah.js', 'js/sample.js', 'js/soal.js', 'js/store.js', 'js/tanggal.js', 'js/ui.js',
-  'js/view-dividen.js', 'js/view-harga.js', 'js/view-home.js', 'js/view-laporan.js', 'js/view-latihan.js', 'js/view-naskah.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
+  '/', '/cek-angka-naskah/', '/cek-data-harga/', '/cocok-dividen/',
+  '/beda-laporan-tahunan/', '/latihan-arus-kas/',
+  '/manifest.webmanifest', '/css/style.css', '/js/app.js', '/js/backup.js', '/js/beranda.js',
+  '/js/csv.js', '/js/ctx.js', '/js/desimal.js', '/js/dividen.js', '/js/harga-worker.js',
+  '/js/harga.js', '/js/laporan.js', '/js/latihan.js', '/js/naskah.js', '/js/sample.js',
+  '/js/soal.js', '/js/store.js', '/js/tanggal.js', '/js/ui.js', '/js/view-dividen.js',
+  '/js/view-harga.js', '/js/view-home.js', '/js/view-laporan.js', '/js/view-latihan.js', '/js/view-naskah.js',
+  '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/icons/icon-192.png', '/icons/icon-512.png',
 ];
 
 self.addEventListener('install', (e) => {
@@ -36,6 +40,10 @@ self.addEventListener('fetch', (e) => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSI).then((c) => c.put(req, copy)); }
         return res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html')))
+      .catch(async () => {
+        // Hanya dari versi ini, supaya halaman dan skripnya selalu sepasang.
+        const c = await caches.open(VERSI);
+        return (await c.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' && (await c.match('/'))) || Response.error();
+      })
   );
 });
