@@ -52,3 +52,7 @@ test('berkas harga tidak pernah ditulis ke penyimpanan', () => {
     if (f !== 'js/ctx.js') assert.doesNotMatch(read(f), /localStorage\.setItem/, f);
   }
 });
+
+test('pesan singkat tidak menutupi tombol di bawahnya', () => {
+  assert.match(read('css/style.css'), /\.toast\s*\{[^}]*pointer-events: none/);
+});

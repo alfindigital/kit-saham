@@ -1,6 +1,6 @@
 // Service worker: simpan berkas aplikasi supaya bisa dibuka tanpa internet.
 // Naikkan VERSI setiap kali berkas aplikasi berubah.
-const VERSI = 'kit-saham-v1';
+const VERSI = 'kit-saham-v2';
 const BERKAS = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/app.js', 'js/backup.js', 'js/csv.js', 'js/ctx.js', 'js/desimal.js', 'js/dividen.js', 'js/harga.js', 'js/harga-worker.js', 'js/laporan.js', 'js/latihan.js', 'js/naskah.js', 'js/sample.js', 'js/soal.js', 'js/store.js', 'js/tanggal.js', 'js/ui.js',
