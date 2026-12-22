@@ -1,0 +1,23 @@
+{
+  "name": "Kit Saham",
+  "short_name": "Kit Saham",
+  "description": "Cek angka naskah, cek data harga, cocokkan dividen, banding laporan tahunan, latihan arus kas. Data tetap di perangkatmu.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1ee",
+  "theme_color": "#0b3b38",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["finance", "education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Cek Angka Naskah", "short_name": "Naskah", "url": "./#/naskah" },
+    { "name": "Cek Data Harga", "short_name": "Harga", "url": "./#/harga" }
+  ]
+}
